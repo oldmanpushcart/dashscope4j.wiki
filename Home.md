@@ -23,7 +23,7 @@
 
 ### 极简依赖，更便于被项目整合
 
-整个项目需要考虑易被整合，使用了JDK11自带的HttpClient来发送请求、JDK9自带的Flow来处理流式响应，所以相比官方的SDK降低了很多不必要的三方依赖。
+整个项目需要考虑易被整合，使用了JDK11自带的HttpClient来发送请求、JDK9自带的Flow来处理流式响应，所以相比官方的SDK降低了很多不必要的三方依赖。当前dashscope4j只引入了三个三方依赖，分别是jackson、jackson-module-jsonSchema和slf4j-api。后续我也会非常严谨的审视项目所引入的依赖库。
 
 ```shell
 mvn dependency:tree -Dscope=compile
@@ -41,7 +41,7 @@ mvn dependency:tree -Dscope=compile
 
 #### 多模态的Message输入
 
-**Message / Content** 支持多模态的输入，整合了 **qwen-vl-\***、**qwen-\***、**qwen-audio-\*** 以及 **plugin**、**multimodal-embedding-one-peace-v1** 等多套接口，使得用户无需关注多套接口的差异，直接使用一个接口即可。Content类被设计为支持了多模态的输入，所以在各种场合下编码方式都保持一致，dashscope4j在底层实现中会根据model的区别来分别适配不同的API接口实现。
+**Message / Content** 支持多模态的输入，适配了 **qwen-vl-\***、**qwen-\***、**qwen-audio-\*** 以及 **plugin**、**multimodal-embedding-one-peace-v1** 等多套接口，使得用户无需关注多套接口的差异，直接使用一个接口即可。Content类被设计为支持了多模态的输入，所以在各种场合下编码方式都保持一致，dashscope4j在底层实现中会根据model的区别来分别适配不同的API接口实现。
 
 举个栗子：
 
@@ -114,8 +114,8 @@ mvn dependency:tree -Dscope=compile
 
 2. **stream** 调用
    
+   通过flow()方法异步获取publisher并消费数据流
    ```java
-   // 通过flow()方法异步获取publisher并消费数据流
    client.chat(request).flow()
             .thenAccept(publisher-> {
                 publisher.subscribe(new Flow.Subscriber<>(){
@@ -142,8 +142,12 @@ mvn dependency:tree -Dscope=compile
 
                 });
             });
+   ```
+   
+   <br>
 
-   // 更极致一些，你也可以直接在flow()方法中传入Flow.Subscriber对象进行消费数据流
+   更极致一些，你也可以直接在flow()方法中传入Flow.Subscriber对象进行消费数据流
+   ```java
    client.chat(request).flow(new Flow.Subscriber<>() {
 
         @Override
@@ -173,8 +177,10 @@ mvn dependency:tree -Dscope=compile
 
    灵积平台中不少api调用过程非常耗时，比如负责图片生成的 **wanx-v1** 模型。灵积解决调用时间过长的方案是使用task的设计模式，通过taskId来查询任务状态和结果。过程中你需要不停地轮询查询task的状态直到任务结束，或者也可以通过监听EventBridge / RocketMQ的消息，也或者可以通过HTTP回调来触发任务完成调度。
 
-   task的设计模式很好的解决了平台的慢接口调用问题，但却苦了我们使用这个api的人。本着我不下地狱谁下地狱的SDK设计理念，dashscope4j对task的调用方式抽象成为 **Half -> Wait -> Completed** 的调用过程，并提供了默认的WaitStrategy实现简化这一过程。当然你也可以通过实现自己的WaitStrategy来定制自己的等待策略。
+   task的设计模式很好的解决了平台的慢接口调用问题，但却苦了我们使用这个api的人。本着我不下地狱谁下地狱的SDK设计理念，dashscope4j对task的调用方式抽象成为 **Half -> Wait -> Completed** 的调用过程，并提供了默认的WaitStrategy实现简化。当然你也可以通过实现自己的WaitStrategy来定制自己的等待策略。
 
+
+   举个栗子：
    ```java
 
    final var response = 
