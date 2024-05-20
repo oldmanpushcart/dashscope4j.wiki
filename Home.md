@@ -143,8 +143,8 @@ mvn dependency:tree -Dscope=compile
                 });
             });
    ```
+
    
-   <br>
 
    更极致一些，你也可以直接在flow()方法中传入Flow.Subscriber对象进行消费数据流
    ```java
