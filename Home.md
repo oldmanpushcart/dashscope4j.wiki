@@ -23,7 +23,7 @@
 
 ### 极简依赖，更便于被项目整合
 
-整个项目需要考虑易被整合，使用了JDK11自带的HttpClient来发送请求、JDK9自带的Flow来处理流式响应，所以相比官方的SDK降低了很多不必要的三方依赖。当前dashscope4j只引入了三个三方依赖，分别是jackson、jackson-module-jsonSchema和slf4j-api。后续我也会非常严谨的审视项目所引入的依赖库。
+整个项目需要考虑易被整合，使用了JDK11自带的HttpClient来发送请求、JDK9自带的Flow来处理流式响应，所以相比官方的SDK降低了很多不必要的依赖包。当前dashscope4j只引入了3个直接依赖（共计6个依赖包），分别是jackson、jackson-module-jsonSchema和slf4j-api。后续我也会非常严谨的审视项目所引入的依赖库。
 
 ```shell
 mvn dependency:tree -Dscope=compile
@@ -268,6 +268,9 @@ final var functionTool = ChatFunctionTool.newBuilder()
             """
     )
 
+    // 你也可以让函数工具自动生成jsonSchema
+    // .parameterType(Echo.class)
+
     // 引入已有函数实现，这里采用一个匿名内部类代替
     .function(new Function<Echo, Echo>() {
 
@@ -286,7 +289,7 @@ final var functionTool = ChatFunctionTool.newBuilder()
 final var request = ChatRequest.newBuilder()
     .model(ChatModel.QWEN_PLUS)
     .tools(functionTool)
-    .user(Content.ofText("echo:hello"))
+    .user("echo: HELLO!")
     .build();
 ```
 
